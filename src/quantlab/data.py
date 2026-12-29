@@ -91,7 +91,8 @@ def load_gsm8k(limit: int) -> tuple[list[dict], str]:
                     "id": f"gsm8k-{i}",
                     "prompt": (
                         row["question"].strip()
-                        + "\nSolve the problem. End with a line that contains only the final number."
+                        + "\n\nSolve this step by step. After the reasoning, write a final line "
+                        "exactly in the form: #### <number>"
                     ),
                     "answers": [gold],
                 }
@@ -115,14 +116,19 @@ def load_mbpp(limit: int) -> tuple[list[dict], str]:
             if tests:
                 tests += "\n"
             tests += "\n".join(row["test_list"])
+            fn_match = re.search(r"assert\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", tests)
+            fn_name = fn_match.group(1) if fn_match else None
+            hint = f" Name the function `{fn_name}`." if fn_name else ""
             items.append(
                 {
                     "id": f"mbpp-{row.get('task_id', i)}",
                     "prompt": (
                         row["prompt"].strip()
+                        + hint
                         + "\nWrite only the Python function. Do not add example calls."
                     ),
                     "tests": tests,
+                    "fn_name": fn_name,
                 }
             )
         if len(items) < min(limit, 10):

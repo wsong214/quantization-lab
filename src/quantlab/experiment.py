@@ -232,7 +232,8 @@ PRESETS = {
     },
     "gpu-small": {
         # WikiText-2 test is longer than this slice; 8k scored tokens stays
-        # feasible on a Colab T4 with Qwen2.5-0.5B across the full grid.
+        # feasible on a Colab T4. GSM8K needs a long completion so the final
+        # answer is not cut off mid-reasoning.
         "ppl_tokens": 8192,
         "ppl_stride": 1024,
         "latency_tokens": 64,
@@ -240,8 +241,8 @@ PRESETS = {
         "latency_repeats": 3,
         "reasoning_n": 50,
         "code_n": 24,
-        "task_tokens": 128,
-        "code_tokens": 192,
+        "task_tokens": 512,
+        "code_tokens": 384,
         "stress_tokens": 80,
         "prefer_public": True,
     },

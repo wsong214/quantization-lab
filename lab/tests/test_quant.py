@@ -8,7 +8,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from quantlab.data import _gsm8k_gold
-from quantlab.eval_tasks import extract_python, reasoning_correct
+from quantlab.eval_tasks import (
+    align_function_name,
+    extract_python,
+    extract_reasoning_answer,
+    reasoning_correct,
+)
+from quantlab.load import packed_checkpoint_ids
 from quantlab.quant import QuantLinear, apply_weight_only_quant, dequantize_weight_int4, quantize_weight_int4
 from quantlab.rescue import rescue_names
 
@@ -78,8 +84,20 @@ def test_rescue_attention_and_budget():
 
 def test_gsm8k_gold_and_last_number():
     assert _gsm8k_gold("Janet has 3.\n#### 18") == "18"
+    assert extract_reasoning_answer("steps...\n#### 18") == "18"
+    assert extract_reasoning_answer("The answer is 18.0") == "18"
     assert reasoning_correct("The answer is 18", ["18"])
+    assert reasoning_correct("work\n#### 18", ["18"])
     assert not reasoning_correct("I first got 18 then changed to 7", ["18"])
+
+
+def test_mbpp_function_rename_and_packed_ids():
+    source = "def foo(x):\n    return x + 1\n"
+    aligned = align_function_name(source, "add_one")
+    assert "def add_one" in aligned
+    awq, gptq = packed_checkpoint_ids("Qwen/Qwen2.5-1.5B-Instruct")
+    assert awq.endswith("-AWQ")
+    assert gptq.endswith("-GPTQ-Int4")
 
 
 def test_extract_python_unclosed_fence():

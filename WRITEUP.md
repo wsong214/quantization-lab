@@ -15,7 +15,7 @@ The public table and chart are from an **earlier CPU run**. They are real measur
 - Tasks: 10 reasoning items and 6 code items
 - Archive: `experiments/earlier-cpu-run/`
 
-A Colab GPU run is the intended public measurement for WikiText-2 perplexity, a larger GSM8K/MBPP subset, and packed AWQ or GPTQ. Those GPU numbers are not filled in here, because this writeup only reports runs that were actually committed.
+A Colab GPU run is the intended public measurement for WikiText-2 perplexity, a larger GSM8K/MBPP subset, and packed AWQ or GPTQ. The notebook now defaults to `Qwen/Qwen2.5-1.5B-Instruct`, with 0.5B still selectable. Those GPU numbers are not filled in here, because this writeup only reports runs that were actually committed. A previous 0.5B GPU task score near zero is not used as a result.
 
 ## Earlier CPU measurements
 

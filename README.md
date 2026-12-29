@@ -4,7 +4,7 @@ This is a semester coursework experiment. After learning the usual compression m
 
 **When a small language model is quantized to 4-bit, which layers actually cause the quality drop, and does keeping about 10% of the model in the original precision buy back that quality?**
 
-The lab uses [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), small enough for one consumer GPU or a Colab T4.
+The Colab notebook defaults to [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), with the official AWQ checkpoint when it loads. [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) stays selectable. Both fit a Colab T4 for this grid.
 
 ## Open in Colab
 
@@ -15,7 +15,7 @@ The lab uses [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-In
 3. Set the hardware accelerator to **GPU**.
 4. Click **Runtime → Run all**.
 
-A T4 run takes about 45–90 minutes. The notebook clones this repo, installs the requirements, runs the GPU preset, and shows the table and chart.
+A T4 run of the 1.5B default takes about 1.5–2.5 hours. The 0.5B option is closer to 45–90 minutes. The notebook clones this repo, installs the requirements, checks answer extraction, runs the GPU preset, and shows the table and chart. If 1.5B will not fit, it falls back to 0.5B.
 
 ## What a visitor should look at
 

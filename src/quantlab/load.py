@@ -13,8 +13,16 @@ from .quant import apply_weight_only_quant
 from .rescue import rescue_names
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
-AWQ_MODEL = "Qwen/Qwen2.5-0.5B-Instruct-AWQ"
-GPTQ_MODEL = "Qwen/Qwen2.5-0.5B-Instruct-GPTQ-Int4"
+COLAB_DEFAULT_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+SUPPORTED_MODELS = (
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "Qwen/Qwen2.5-0.5B-Instruct",
+)
+
+
+def packed_checkpoint_ids(model_id: str) -> tuple[str, str]:
+    """Official Qwen AWQ / GPTQ repos follow '<instruct-id>-AWQ' and '-GPTQ-Int4'."""
+    return f"{model_id}-AWQ", f"{model_id}-GPTQ-Int4"
 
 
 def load_tokenizer(model_id: str = DEFAULT_MODEL):
@@ -127,16 +135,18 @@ def load_recipe(
         if device.type != "cuda":
             raise RuntimeError("Packed AWQ/GPTQ needs a CUDA GPU")
         awq_error = None
+        default_awq, default_gptq = packed_checkpoint_ids(model_id)
         try:
-            model = _try_awq_checkpoint(recipe.get("awq_id", AWQ_MODEL), device)
+            awq_id = recipe.get("awq_id", default_awq)
+            model = _try_awq_checkpoint(awq_id, device)
             meta["backend"] = "awq"
             meta["kernel_kind"] = "packed"
-            meta["notes"] = f"Official packed AWQ checkpoint {recipe.get('awq_id', AWQ_MODEL)}"
+            meta["notes"] = f"Official packed AWQ checkpoint {awq_id}"
             return model, meta
         except Exception as exc:
             awq_error = str(exc)
         try:
-            gptq_id = recipe.get("gptq_id", GPTQ_MODEL)
+            gptq_id = recipe.get("gptq_id", default_gptq)
             model = _from_pretrained(
                 gptq_id,
                 dtype=torch.float16,
@@ -160,16 +170,17 @@ def load_recipe(
     if method == "awq":
         if device.type != "cuda":
             raise RuntimeError("AWQ needs a CUDA GPU")
-        model = _try_awq_checkpoint(recipe.get("awq_id", AWQ_MODEL), device)
+        awq_id = recipe.get("awq_id", packed_checkpoint_ids(model_id)[0])
+        model = _try_awq_checkpoint(awq_id, device)
         meta["backend"] = "awq"
         meta["kernel_kind"] = "packed"
-        meta["notes"] = f"Official packed AWQ checkpoint {recipe.get('awq_id', AWQ_MODEL)}"
+        meta["notes"] = f"Official packed AWQ checkpoint {awq_id}"
         return model, meta
 
     if method == "gptq":
         if device.type != "cuda":
             raise RuntimeError("GPTQ needs a CUDA GPU")
-        gptq_id = recipe.get("gptq_id", GPTQ_MODEL)
+        gptq_id = recipe.get("gptq_id", packed_checkpoint_ids(model_id)[1])
         model = _from_pretrained(
             gptq_id,
             dtype=torch.float16,

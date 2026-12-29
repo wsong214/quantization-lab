@@ -13,9 +13,15 @@ import torch
 from torch import nn
 
 
+SYSTEM_PROMPT = "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
+
+
 def chat_prompt(tokenizer, user_text: str) -> str:
     if hasattr(tokenizer, "apply_chat_template"):
-        messages = [{"role": "user", "content": user_text}]
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_text},
+        ]
         return tokenizer.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True
         )
@@ -49,25 +55,75 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text.strip().lower())
 
 
+def _canon_number(text: str) -> str | None:
+    try:
+        value = float(text.replace(",", "").strip())
+    except ValueError:
+        return None
+    if value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
 def _last_number(text: str) -> str | None:
     numbers = re.findall(r"-?\d+(?:\.\d+)?", text.replace(",", ""))
-    return numbers[-1] if numbers else None
+    if not numbers:
+        return None
+    return _canon_number(numbers[-1])
+
+
+def extract_reasoning_answer(prediction: str) -> str | None:
+    """Pull the final numeric answer from a GSM8K-style completion."""
+    text = prediction.replace(",", "")
+    patterns = [
+        r"####\s*(-?\d+(?:\.\d+)?)",
+        r"\\boxed\{(-?\d+(?:\.\d+)?)\}",
+        r"(?:final answer|the answer is|answer)\s*(?:is|:)?\s*(-?\d+(?:\.\d+)?)",
+    ]
+    for pattern in patterns:
+        matches = re.findall(pattern, text, flags=re.IGNORECASE)
+        if matches:
+            return _canon_number(matches[-1])
+    return _last_number(text)
 
 
 def reasoning_correct(prediction: str, answers: list[str]) -> bool:
     pred = _normalize(prediction).replace(",", "")
-    last = _last_number(pred)
+    extracted = extract_reasoning_answer(prediction)
     for answer in answers:
         target = _normalize(str(answer)).replace(",", "")
         if not target:
             continue
-        if re.fullmatch(r"-?\d+(\.\d+)?", target):
-            if last == target:
+        canon_target = _canon_number(target)
+        if canon_target is not None:
+            if extracted == canon_target:
                 return True
             continue
         if target in pred:
             return True
     return False
+
+
+def expected_function_name(tests: str) -> str | None:
+    match = re.search(r"assert\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", tests)
+    if match:
+        return match.group(1)
+    match = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(", tests)
+    return match.group(1) if match else None
+
+
+def align_function_name(source: str, expected: str | None) -> str:
+    if not expected:
+        return source
+    names = re.findall(r"^def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", source, flags=re.MULTILINE)
+    if expected in names or len(names) != 1:
+        return source
+    return re.sub(
+        rf"def\s+{names[0]}\s*\(",
+        f"def {expected}(",
+        source,
+        count=1,
+    )
 
 
 def extract_python(text: str) -> str:
@@ -144,6 +200,7 @@ def run_code(model, tokenizer, items: list[dict], device, max_new_tokens: int = 
     for item in items:
         pred = generate_text(model, tokenizer, item["prompt"], device, max_new_tokens)
         source = extract_python(pred)
+        source = align_function_name(source, item.get("fn_name") or expected_function_name(item["tests"]))
         ok, detail = _safe_exec_check(source, item["tests"])
         correct += int(ok)
         rows.append(

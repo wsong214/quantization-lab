@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data"
+DATA = ROOT / "lab" / "data"
 
 GSM8K_ANSWER = re.compile(r"####\s*(-?[0-9][0-9,]*(?:\.[0-9]+)?)")
 
@@ -67,7 +67,7 @@ def load_wikitext2_test() -> tuple[str, str]:
             raise RuntimeError("WikiText-2 test download was too short")
         return text, "wikitext-2-raw-v1/test"
     except Exception as exc:  # network / datasets missing
-        print(f"WikiText-2 unavailable ({exc}); falling back to data/eval_corpus.txt")
+        print(f"WikiText-2 unavailable ({exc}); falling back to lab/data/eval_corpus.txt")
         return load_corpus(), "bundled/eval_corpus.txt"
 
 
@@ -100,7 +100,7 @@ def load_gsm8k(limit: int) -> tuple[list[dict], str]:
             raise RuntimeError("GSM8K subset was too small")
         return items, "openai/gsm8k/test"
     except Exception as exc:
-        print(f"GSM8K unavailable ({exc}); falling back to data/reasoning.jsonl")
+        print(f"GSM8K unavailable ({exc}); falling back to lab/data/reasoning.jsonl")
         return load_reasoning()[:limit], "bundled/reasoning.jsonl"
 
 
@@ -129,7 +129,7 @@ def load_mbpp(limit: int) -> tuple[list[dict], str]:
             raise RuntimeError("MBPP subset was too small")
         return items, "mbpp/sanitized/test"
     except Exception as exc:
-        print(f"MBPP unavailable ({exc}); falling back to data/code_tasks.jsonl")
+        print(f"MBPP unavailable ({exc}); falling back to lab/data/code_tasks.jsonl")
         return load_code()[:limit], "bundled/code_tasks.jsonl"
 
 

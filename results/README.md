@@ -1,12 +1,14 @@
-# Results
+# Results shown in this repo
 
-`results.csv` is the table the plotting script reads.
+The table and chart in this folder are from an **earlier CPU run**. They are not the final GPU result.
 
-- `status=measured` means the row came from an actual run of `scripts/run_lab.py`.
-- `status=not_measured` means that condition was not run. Do not treat blank metric cells as zeros.
+- Model: `Qwen/Qwen2.5-0.5B-Instruct`
+- Device: CPU
+- Preset: `cpu-small`
+- Perplexity corpus: short bundled sample, 479 scored tokens
+- Task set: 10 reasoning + 6 code items
+- 4-bit method: lab RTN INT4, not AWQ or GPTQ
 
-Regenerate the chart:
+A later Colab GPU run is the one that should be read for WikiText-2 perplexity, the larger public task subset, and packed AWQ/GPTQ rows. That run writes a new `results/results.csv` and `results/pareto.png` in the Colab session.
 
-```bash
-python scripts/plot_pareto.py --csv results/results.csv --out results/plots/pareto.png
-```
+Full internals of the earlier CPU run, including per-item outputs, are in `experiments/earlier-cpu-run/`.

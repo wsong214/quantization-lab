@@ -145,7 +145,7 @@ def plot(csv_path: Path, out_path: Path) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", default=str(ROOT / "results" / "results.csv"))
-    parser.add_argument("--out", default=str(ROOT / "results" / "plots" / "pareto.png"))
+    parser.add_argument("--out", default=str(ROOT / "results" / "pareto.png"))
     args = parser.parse_args()
     path = plot(Path(args.csv), Path(args.out))
     print(path)

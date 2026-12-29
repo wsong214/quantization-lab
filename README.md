@@ -12,7 +12,7 @@ Baselines:
 
 - Unquantized weights (FP16 on GPU, FP32 on CPU)
 - INT8 weight-only RTN on CPU; bitsandbytes INT8 when a CUDA GPU is available
-- 4-bit: AWQ or GPTQ if those packages and a GPU are present; otherwise bitsandbytes NF4 on GPU; otherwise group-wise RTN INT4 that runs on CPU
+- 4-bit: official packed AWQ, or GPTQ if AWQ cannot load; bitsandbytes NF4 is a separate GPU comparison row; otherwise group-wise RTN INT4 that runs on CPU
 
 Sensitivity runs start from 4-bit and keep about 10% of parameters in the original dtype:
 
@@ -31,7 +31,9 @@ Open the notebook in Colab:
 
 [https://colab.research.google.com/github/wsong214/quantization-lab/blob/main/colab_quantization_lab.ipynb](https://colab.research.google.com/github/wsong214/quantization-lab/blob/main/colab_quantization_lab.ipynb)
 
-Then click **Runtime → Change runtime type**, set the hardware accelerator to **GPU**, save, and **Runtime → Run all**. The notebook clones this repo, installs `requirements.txt` plus GPU extras Colab can install, runs `scripts/run_lab.py --device cuda --preset gpu-small`, and redraws the Pareto chart. If AWQ or GPTQ does not install, it prints the fallback and continues with bitsandbytes NF4 / INT8, which the lab already supports.
+Then click **Runtime → Change runtime type**, set the hardware accelerator to **GPU**, save, and **Runtime → Run all**. A T4 run is expected to take about 45–90 minutes. The notebook clones this repo, installs `requirements.txt` plus GPU extras Colab can install, runs `scripts/run_lab.py --device cuda --preset gpu-small`, and redraws the Pareto chart.
+
+The GPU preset scores perplexity on a WikiText-2 test slice and records the token count. Task accuracy uses a GSM8K + MBPP subset when those public sets download; otherwise it falls back to the tiny bundled set and is labeled a sanity check. The lab tries official packed AWQ, then GPTQ. If both fail, that row stays `not_measured`. NF4 is a separate comparison and is not labeled AWQ or GPTQ. RTN tokens/sec is reported separately from packed-kernel speed.
 
 ## Setup
 
@@ -72,18 +74,18 @@ If a backend cannot run, that row stays `not_measured`. The tables in `WRITEUP.m
 
 `scripts/plot_pareto.py` reads the CSV and draws two panels.
 
-1. **Weight storage vs task accuracy.** Storage is the actual bytes of parameters and packed quant buffers after the recipe is applied. Task accuracy is the mean of a tiny reasoning set and a tiny code set. Lower storage and higher accuracy are better.
-2. **Decode tokens/sec vs task accuracy.** Speed is greedy generation of a short continuation. Higher is better on both axes.
+1. **Weight storage vs perplexity.** Storage is the actual bytes of parameters and packed quant buffers after the recipe is applied. Perplexity is the main quality number. Lower is better on both axes.
+2. **Decode tokens/sec vs perplexity.** Speed is greedy generation of a short continuation. Square markers are RTN unpack-before-matmul rows; their tokens/sec is not comparable to packed AWQ/GPTQ/NF4 kernels.
 
-Dark points are on the Pareto front: no other measured run is at least as good on both axes and strictly better on one. Each label also shows perplexity on the bundled corpus. Perplexity is lower-is-better, so it is printed rather than used as the vertical axis.
+Dark points are on the Pareto front for the comparable rows. Task accuracy is printed in the CSV as a sanity check, or as a public-subset score when GSM8K and MBPP load.
 
 Peak RSS and, on GPU, peak CUDA memory are in the CSV. They include the Python runtime, so they are larger than weight storage alone.
 
 ## Evaluation sets
 
-- **Perplexity:** next-token loss on `data/eval_corpus.txt`, a short original sample. This is a lab check, not WikiText.
-- **Reasoning:** 10 short questions in `data/reasoning.jsonl`.
-- **Code:** 6 tiny Python functions in `data/code_tasks.jsonl`, graded by running asserts.
+- **Perplexity:** GPU preset uses WikiText-2 raw test, sliced to 8192 scored tokens, and records `ppl_tokens`. CPU preset can stay on the short bundled sample.
+- **Reasoning:** GPU preset uses 50 GSM8K test items when the download works; otherwise `data/reasoning.jsonl`.
+- **Code:** GPU preset uses 24 MBPP sanitized test items when the download works; otherwise `data/code_tasks.jsonl`.
 - **Stress:** 8 awkward prompts in `data/stress_prompts.jsonl` (format traps, mixed language, conflicting instructions). Failures are noted in `results/stress_notes.md`. This is not adversarial research.
 
 ## Tests
@@ -97,7 +99,7 @@ The tests check INT4 pack/unpack, a rough Linear replacement, rescue name select
 
 ## Committed CPU run
 
-This repository includes a measured CPU run of `cpu-small` on `Qwen2.5-0.5B-Instruct`. The machine used for that run had no CUDA GPU, so the 4-bit and INT8 rows are the lab's RTN kernels, not AWQ, GPTQ, or bitsandbytes. Numbers and the reading of the chart are in [WRITEUP.md](WRITEUP.md). Re-run on a GPU if you want the packed 4-bit backends.
+This repository includes an older measured CPU run of `cpu-small` on `Qwen2.5-0.5B-Instruct`. That run used the short bundled corpus and the 16-item task set. A new Colab GPU run is needed for WikiText-2 perplexity, the larger public task subset, and packed AWQ/GPTQ rows. Numbers from a new run should be read from that session's `results/results.csv`, not invented in advance.
 
 ## Writeup
 

@@ -22,7 +22,8 @@ def measure_latency(
 ) -> dict[str, float]:
     rendered = chat_prompt(tokenizer, prompt)
     inputs = tokenizer(rendered, return_tensors="pt")
-    inputs = {k: v.to(device) for k, v in inputs.items()}
+    model_device = next(model.parameters()).device
+    inputs = {k: v.to(model_device) for k, v in inputs.items()}
 
     def _once() -> tuple[float, int]:
         if device.type == "cuda":

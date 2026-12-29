@@ -32,7 +32,8 @@ def generate_text(
 ) -> str:
     rendered = chat_prompt(tokenizer, prompt)
     inputs = tokenizer(rendered, return_tensors="pt")
-    inputs = {k: v.to(device) for k, v in inputs.items()}
+    model_device = next(model.parameters()).device
+    inputs = {k: v.to(model_device) for k, v in inputs.items()}
     output = model.generate(
         **inputs,
         max_new_tokens=max_new_tokens,
@@ -48,19 +49,24 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text.strip().lower())
 
 
+def _last_number(text: str) -> str | None:
+    numbers = re.findall(r"-?\d+(?:\.\d+)?", text.replace(",", ""))
+    return numbers[-1] if numbers else None
+
+
 def reasoning_correct(prediction: str, answers: list[str]) -> bool:
-    pred = _normalize(prediction)
+    pred = _normalize(prediction).replace(",", "")
+    last = _last_number(pred)
     for answer in answers:
-        target = _normalize(str(answer))
+        target = _normalize(str(answer)).replace(",", "")
         if not target:
+            continue
+        if re.fullmatch(r"-?\d+(\.\d+)?", target):
+            if last == target:
+                return True
             continue
         if target in pred:
             return True
-        # Accept a bare number even if the model wrote extra words.
-        if re.fullmatch(r"-?\d+(\.\d+)?", target):
-            numbers = re.findall(r"-?\d+(?:\.\d+)?", pred)
-            if target in numbers:
-                return True
     return False
 
 

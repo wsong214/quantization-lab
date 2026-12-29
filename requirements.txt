@@ -10,3 +10,5 @@ matplotlib>=3.8
 pandas>=2.1
 numpy>=1.26
 psutil>=5.9
+datasets>=2.19
+pyarrow>=15

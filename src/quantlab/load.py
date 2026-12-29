@@ -13,6 +13,8 @@ from .quant import apply_weight_only_quant
 from .rescue import rescue_names
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+AWQ_MODEL = "Qwen/Qwen2.5-0.5B-Instruct-AWQ"
+GPTQ_MODEL = "Qwen/Qwen2.5-0.5B-Instruct-GPTQ-Int4"
 
 
 def load_tokenizer(model_id: str = DEFAULT_MODEL):
@@ -29,29 +31,43 @@ def _from_pretrained(model_id: str, dtype: torch.dtype, device: torch.device, **
         "low_cpu_mem_usage": True,
         **kwargs,
     }
-    # transformers 4.x used torch_dtype; 5.x prefers dtype.
     try:
         model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype, **load_kwargs)
     except TypeError:
         model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=dtype, **load_kwargs)
-    if "quantization_config" not in kwargs:
+    if "quantization_config" not in kwargs and "device_map" not in kwargs:
         model.to(device)
     model.eval()
     return model
 
 
-def _try_awq(model_id: str, device: torch.device):
+def _try_awq_checkpoint(model_id: str, device: torch.device):
+    errors: list[str] = []
+    try:
+        return _from_pretrained(
+            model_id,
+            dtype=torch.float16,
+            device=device,
+            device_map="auto",
+        )
+    except Exception as exc:
+        errors.append(f"transformers AWQ load failed: {exc}")
     try:
         from awq import AutoAWQForCausalLM  # type: ignore
     except ImportError as exc:
-        raise RuntimeError("autoawq is not installed") from exc
-    model = AutoAWQForCausalLM.from_quantized(
-        model_id,
-        fuse_layers=False,
-        trust_remote_code=True,
-        safetensors=True,
-    )
-    return model.to(device).eval()
+        errors.append(f"autoawq is not installed: {exc}")
+        raise RuntimeError("; ".join(errors)) from exc
+    try:
+        model = AutoAWQForCausalLM.from_quantized(
+            model_id,
+            fuse_layers=False,
+            trust_remote_code=True,
+            safetensors=True,
+        )
+        return model.to(device).eval()
+    except Exception as exc:
+        errors.append(f"autoawq load failed: {exc}")
+        raise RuntimeError("; ".join(errors)) from exc
 
 
 def _gpu_bnb_config(bits: int):
@@ -69,6 +85,18 @@ def _gpu_bnb_config(bits: int):
     raise ValueError("bitsandbytes path supports 4 or 8 bits")
 
 
+def kernel_kind_for(method: str, backend: str) -> str:
+    if method in {"fp16", "fp32", "baseline"} or backend in {"fp16", "fp32"}:
+        return "fp16"
+    if backend.startswith("rtn-") or method in {"int4", "int8"}:
+        return "rtn_dequant"
+    if method in {"nf4", "bnb_int8", "awq", "gptq", "packed_4bit"} or backend.startswith(
+        ("bitsandbytes", "awq", "gptq")
+    ):
+        return "packed"
+    return "unknown"
+
+
 def load_recipe(
     recipe: dict[str, Any],
     model_id: str = DEFAULT_MODEL,
@@ -78,7 +106,7 @@ def load_recipe(
     """Load one experimental condition.
 
     recipe keys:
-      method: fp16 | int8 | int4 | nf4 | awq | gptq
+      method: fp16 | int8 | int4 | nf4 | awq | gptq | packed_4bit
       rescue: none | first | last | attention | mlp
     """
     device = resolve_device(device_name)
@@ -92,23 +120,65 @@ def load_recipe(
         "dtype": str(dtype).replace("torch.", ""),
         "backend": method,
         "notes": "",
+        "kernel_kind": "unknown",
     }
+
+    if method == "packed_4bit":
+        if device.type != "cuda":
+            raise RuntimeError("Packed AWQ/GPTQ needs a CUDA GPU")
+        awq_error = None
+        try:
+            model = _try_awq_checkpoint(recipe.get("awq_id", AWQ_MODEL), device)
+            meta["backend"] = "awq"
+            meta["kernel_kind"] = "packed"
+            meta["notes"] = f"Official packed AWQ checkpoint {recipe.get('awq_id', AWQ_MODEL)}"
+            return model, meta
+        except Exception as exc:
+            awq_error = str(exc)
+        try:
+            gptq_id = recipe.get("gptq_id", GPTQ_MODEL)
+            model = _from_pretrained(
+                gptq_id,
+                dtype=torch.float16,
+                device=device,
+                device_map="auto",
+            )
+            meta["backend"] = "gptq"
+            meta["kernel_kind"] = "packed"
+            meta["notes"] = (
+                f"AWQ unavailable ({awq_error}). "
+                f"Loaded official packed GPTQ checkpoint {gptq_id}."
+            )
+            return model, meta
+        except Exception as exc:
+            raise RuntimeError(
+                "Packed 4-bit AWQ and GPTQ both failed. "
+                f"AWQ: {awq_error}. GPTQ: {exc}. "
+                "NF4 is a separate comparison row and is not labeled AWQ/GPTQ."
+            ) from exc
 
     if method == "awq":
         if device.type != "cuda":
             raise RuntimeError("AWQ needs a CUDA GPU")
-        model = _try_awq(recipe.get("awq_id", model_id), device)
+        model = _try_awq_checkpoint(recipe.get("awq_id", AWQ_MODEL), device)
         meta["backend"] = "awq"
+        meta["kernel_kind"] = "packed"
+        meta["notes"] = f"Official packed AWQ checkpoint {recipe.get('awq_id', AWQ_MODEL)}"
         return model, meta
 
     if method == "gptq":
         if device.type != "cuda":
             raise RuntimeError("GPTQ needs a CUDA GPU")
-        gptq_id = recipe.get("gptq_id")
-        if not gptq_id:
-            raise RuntimeError("GPTQ recipe needs recipe['gptq_id'] pointing at a pre-quantized checkpoint")
-        model = _from_pretrained(gptq_id, dtype=torch.float16, device=device)
+        gptq_id = recipe.get("gptq_id", GPTQ_MODEL)
+        model = _from_pretrained(
+            gptq_id,
+            dtype=torch.float16,
+            device=device,
+            device_map="auto",
+        )
         meta["backend"] = "gptq"
+        meta["kernel_kind"] = "packed"
+        meta["notes"] = f"Official packed GPTQ checkpoint {gptq_id}"
         return model, meta
 
     if method == "nf4":
@@ -122,6 +192,8 @@ def load_recipe(
             device_map="auto",
         )
         meta["backend"] = "bitsandbytes-nf4"
+        meta["kernel_kind"] = "packed"
+        meta["notes"] = "bitsandbytes NF4 comparison row. This is not AWQ or GPTQ."
         return model, meta
 
     if method == "bnb_int8":
@@ -135,12 +207,15 @@ def load_recipe(
             device_map="auto",
         )
         meta["backend"] = "bitsandbytes-int8"
+        meta["kernel_kind"] = "packed"
+        meta["notes"] = "bitsandbytes INT8 packed kernel."
         return model, meta
 
     model = _from_pretrained(model_id, dtype=dtype, device=device)
 
     if method in ("fp16", "fp32", "baseline"):
         meta["backend"] = "fp16" if dtype == torch.float16 else "fp32"
+        meta["kernel_kind"] = "fp16"
         meta["notes"] = "Unquantized baseline. On CPU this lab uses FP32 for stability."
         return model, meta
 
@@ -151,9 +226,10 @@ def load_recipe(
     skip, rescue_summary = rescue_names(model, rescue, fraction=float(recipe.get("rescue_fraction", 0.10)))
     tally = apply_weight_only_quant(model, bits=bits, skip_names=skip)
     meta["backend"] = f"rtn-int{bits}"
+    meta["kernel_kind"] = "rtn_dequant"
     meta["notes"] = (
-        "CPU/GPU fallback: group-wise RTN INT4 or per-channel RTN INT8. "
-        "Not AWQ/GPTQ. Forward dequantizes weights."
+        "RTN weight-only path. Forward dequantizes weights before the matmul, "
+        "so tokens/sec is not comparable to packed AWQ/GPTQ/NF4 kernels."
     )
     meta.update({f"rescue_{k}": v for k, v in rescue_summary.items()})
     meta.update(tally)

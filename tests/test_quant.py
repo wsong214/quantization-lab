@@ -7,7 +7,8 @@ from torch import nn
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from quantlab.eval_tasks import extract_python
+from quantlab.data import _gsm8k_gold
+from quantlab.eval_tasks import extract_python, reasoning_correct
 from quantlab.quant import QuantLinear, apply_weight_only_quant, dequantize_weight_int4, quantize_weight_int4
 from quantlab.rescue import rescue_names
 
@@ -73,6 +74,12 @@ def test_rescue_attention_and_budget():
     skipped = apply_weight_only_quant(model, bits=4, skip_names=attn, group_size=8)
     assert skipped["replaced"] > 0
     assert skipped["skipped"] >= len(attn)
+
+
+def test_gsm8k_gold_and_last_number():
+    assert _gsm8k_gold("Janet has 3.\n#### 18") == "18"
+    assert reasoning_correct("The answer is 18", ["18"])
+    assert not reasoning_correct("I first got 18 then changed to 7", ["18"])
 
 
 def test_extract_python_unclosed_fence():

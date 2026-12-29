@@ -1,6 +1,9 @@
 # Optional GPU backends. Install after requirements.txt on a CUDA machine.
-# AWQ / GPTQ wheels are version-sensitive; bitsandbytes NF4 is the fallback.
+# AWQ / GPTQ wheels are version-sensitive. If they fail, the lab still runs
+# NF4 as a separate comparison row and marks packed AWQ/GPTQ not_measured.
 -r requirements.txt
 bitsandbytes>=0.43
 # autoawq
+# gptqmodel
 # auto-gptq
+# optimum

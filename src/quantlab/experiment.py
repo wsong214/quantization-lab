@@ -12,7 +12,7 @@ from typing import Any
 
 import torch
 
-from .data import load_code, load_corpus, load_reasoning, load_stress
+from .data import load_eval_bundle
 from .device import resolve_device
 from .eval_ppl import perplexity
 from .eval_tasks import run_code, run_reasoning
@@ -30,6 +30,7 @@ CSV_FIELDS = [
     "model_id",
     "method",
     "backend",
+    "kernel_kind",
     "rescue",
     "device",
     "dtype",
@@ -39,11 +40,17 @@ CSV_FIELDS = [
     "peak_cuda_mb",
     "latency_s",
     "tokens_per_sec",
+    "latency_note",
     "perplexity",
     "ppl_tokens",
+    "ppl_source",
     "reasoning_acc",
+    "reasoning_n",
     "code_acc",
+    "code_n",
     "task_acc",
+    "task_n",
+    "task_claim",
     "stress_fail_rate",
     "notes",
 ]
@@ -60,13 +67,24 @@ def default_recipes(device: torch.device) -> list[dict[str, Any]]:
         {"run_id": "int4_rescue_mlp", "method": "int4", "rescue": "mlp"},
     ]
     if device.type == "cuda":
-        recipes.insert(1, {"run_id": "nf4", "method": "nf4", "rescue": "none"})
-        recipes.insert(2, {"run_id": "bnb_int8", "method": "bnb_int8", "rescue": "none"})
+        recipes.insert(1, {"run_id": "packed_4bit", "method": "packed_4bit", "rescue": "none"})
+        recipes.insert(2, {"run_id": "nf4", "method": "nf4", "rescue": "none"})
+        recipes.insert(3, {"run_id": "bnb_int8", "method": "bnb_int8", "rescue": "none"})
     return recipes
 
 
 def _quality(reasoning_acc: float, code_acc: float) -> float:
     return 0.5 * (reasoning_acc + code_acc)
+
+
+def _latency_note(kernel_kind: str) -> str:
+    if kernel_kind == "rtn_dequant":
+        return "RTN unpack-before-matmul; not comparable to packed kernels"
+    if kernel_kind == "packed":
+        return "packed kernel"
+    if kernel_kind == "fp16":
+        return "unquantized baseline"
+    return ""
 
 
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -101,6 +119,7 @@ def run_one(
     model_id: str,
     device_name: str,
     preset: dict[str, Any],
+    evals: dict[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     device = resolve_device(device_name)
     reset_peak_stats(device)
@@ -113,7 +132,7 @@ def run_one(
     ppl = perplexity(
         model,
         tokenizer,
-        load_corpus(),
+        evals["corpus"],
         model_device,
         max_tokens=int(preset["ppl_tokens"]),
         stride=int(preset["ppl_stride"]),
@@ -131,7 +150,7 @@ def run_one(
     reasoning = run_reasoning(
         model,
         tokenizer,
-        load_reasoning()[: int(preset["reasoning_n"])],
+        evals["reasoning"],
         model_device,
         max_new_tokens=int(preset["task_tokens"]),
     )
@@ -139,7 +158,7 @@ def run_one(
     code = run_code(
         model,
         tokenizer,
-        load_code()[: int(preset["code_n"])],
+        evals["code"],
         model_device,
         max_new_tokens=int(preset["code_tokens"]),
     )
@@ -147,18 +166,20 @@ def run_one(
     stress = run_stress(
         model,
         tokenizer,
-        load_stress(),
+        evals["stress"],
         model_device,
         max_new_tokens=int(preset["stress_tokens"]),
     )
     rss.sample()
     peak_cuda = peak_device_mb(model_device)
+    kernel_kind = meta.get("kernel_kind", "")
     row = {
         "status": "measured",
         "run_id": recipe["run_id"],
         "model_id": model_id,
         "method": recipe["method"],
         "backend": meta.get("backend", ""),
+        "kernel_kind": kernel_kind,
         "rescue": recipe.get("rescue", "none"),
         "device": str(model_device),
         "dtype": meta.get("dtype", ""),
@@ -168,11 +189,17 @@ def run_one(
         "peak_cuda_mb": "" if peak_cuda is None else round(peak_cuda, 2),
         "latency_s": round(latency["latency_s"], 4),
         "tokens_per_sec": round(latency["tokens_per_sec"], 3),
+        "latency_note": _latency_note(kernel_kind),
         "perplexity": round(ppl["perplexity"], 4),
         "ppl_tokens": int(ppl["ppl_tokens"]),
+        "ppl_source": evals["ppl_source"],
         "reasoning_acc": round(reasoning["reasoning_acc"], 4),
+        "reasoning_n": int(reasoning["reasoning_n"]),
         "code_acc": round(code["code_acc"], 4),
+        "code_n": int(code["code_n"]),
         "task_acc": round(_quality(reasoning["reasoning_acc"], code["code_acc"]), 4),
+        "task_n": int(evals["task_n"]),
+        "task_claim": evals["task_claim"],
         "stress_fail_rate": round(stress["stress_fail_rate"], 4),
         "notes": meta.get("notes", ""),
     }
@@ -191,8 +218,8 @@ def run_one(
 
 PRESETS = {
     "cpu-small": {
-        "ppl_tokens": 768,
-        "ppl_stride": 384,
+        "ppl_tokens": 2048,
+        "ppl_stride": 512,
         "latency_tokens": 24,
         "latency_warmup": 1,
         "latency_repeats": 2,
@@ -201,18 +228,22 @@ PRESETS = {
         "task_tokens": 40,
         "code_tokens": 128,
         "stress_tokens": 48,
+        "prefer_public": False,
     },
     "gpu-small": {
-        "ppl_tokens": 2048,
-        "ppl_stride": 512,
+        # WikiText-2 test is longer than this slice; 8k scored tokens stays
+        # feasible on a Colab T4 with Qwen2.5-0.5B across the full grid.
+        "ppl_tokens": 8192,
+        "ppl_stride": 1024,
         "latency_tokens": 64,
         "latency_warmup": 1,
         "latency_repeats": 3,
-        "reasoning_n": 10,
-        "code_n": 6,
-        "task_tokens": 64,
-        "code_tokens": 128,
+        "reasoning_n": 50,
+        "code_n": 24,
+        "task_tokens": 128,
+        "code_tokens": 192,
         "stress_tokens": 80,
+        "prefer_public": True,
     },
 }
 
@@ -231,6 +262,13 @@ def run_lab(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     tokenizer = load_tokenizer(model_id)
+    evals = load_eval_bundle(preset, prefer_public=bool(preset.get("prefer_public")))
+    print(
+        f"ppl_source={evals['ppl_source']} reasoning={evals['reasoning_source']} "
+        f"n={len(evals['reasoning'])} code={evals['code_source']} n={len(evals['code'])} "
+        f"task_claim={evals['task_claim']}",
+        flush=True,
+    )
     recipes = default_recipes(device)
     rows: list[dict[str, Any]] = []
     details: dict[str, Any] = {}
@@ -239,12 +277,13 @@ def run_lab(
     for recipe in recipes:
         print(f"== {recipe['run_id']} ==", flush=True)
         try:
-            row, detail = run_one(recipe, tokenizer, model_id, str(device), preset)
+            row, detail = run_one(recipe, tokenizer, model_id, str(device), preset, evals)
             rows.append(row)
             details[recipe["run_id"]] = detail
             print(
-                f"  ppl={row['perplexity']} task_acc={row['task_acc']} "
-                f"tok/s={row['tokens_per_sec']} storage_mb={row['weight_storage_mb']}",
+                f"  ppl={row['perplexity']} ppl_tokens={row['ppl_tokens']} "
+                f"task_acc={row['task_acc']} tok/s={row['tokens_per_sec']} "
+                f"storage_mb={row['weight_storage_mb']} backend={row['backend']}",
                 flush=True,
             )
         except Exception as exc:  # keep going so one backend cannot wipe the table
@@ -257,6 +296,8 @@ def run_lab(
                     "method": recipe["method"],
                     "rescue": recipe.get("rescue", "none"),
                     "device": str(device),
+                    "ppl_source": evals["ppl_source"],
+                    "task_claim": evals["task_claim"],
                     "notes": f"not yet measured: {exc}",
                 }
             )
@@ -270,8 +311,21 @@ def run_lab(
         "device": str(device),
         "preset": preset_name,
         "preset_values": preset,
+        "ppl_source": evals["ppl_source"],
+        "reasoning_source": evals["reasoning_source"],
+        "code_source": evals["code_source"],
+        "task_n": evals["task_n"],
+        "task_claim": evals["task_claim"],
         "failures": failures,
         "cuda": bool(torch.cuda.is_available()),
+        "quality_note": (
+            "Main quality number is WikiText-2 perplexity when ppl_source starts with wikitext. "
+            "task_acc is a sanity check unless task_claim=public_subset, and even then it is a subset, not a leaderboard score."
+        ),
+        "speed_note": (
+            "Compare tokens/sec only within the same kernel_kind. "
+            "rtn_dequant rows unpack weights before the matmul and are not packed-kernel speeds."
+        ),
     }
     (out_dir / "run_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     (out_dir / "details.json").write_text(json.dumps(details, indent=2), encoding="utf-8")

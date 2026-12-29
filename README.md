@@ -25,6 +25,14 @@ Embeddings and `lm_head` stay in the original dtype.
 
 The CPU 4-bit path is round-to-nearest quantization written for this lab. It is **not** AWQ or GPTQ. Packed INT4 saves storage, but the forward pass dequantizes weights before the matmul, so CPU tokens/sec can fall even when the file size shrinks. That limitation is part of the writeup, not a hidden detail.
 
+## Colab
+
+Open the notebook in Colab:
+
+[https://colab.research.google.com/github/wsong214/quantization-lab/blob/main/colab_quantization_lab.ipynb](https://colab.research.google.com/github/wsong214/quantization-lab/blob/main/colab_quantization_lab.ipynb)
+
+Then click **Runtime → Change runtime type**, set the hardware accelerator to **GPU**, save, and **Runtime → Run all**. The notebook clones this repo, installs `requirements.txt` plus GPU extras Colab can install, runs `scripts/run_lab.py --device cuda --preset gpu-small`, and redraws the Pareto chart. If AWQ or GPTQ does not install, it prints the fallback and continues with bitsandbytes NF4 / INT8, which the lab already supports.
+
 ## Setup
 
 ```bash

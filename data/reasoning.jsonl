@@ -1,0 +1,10 @@
+{"id": "r1", "prompt": "What is 17 + 28? Reply with only the number.", "answers": ["45"]}
+{"id": "r2", "prompt": "A bat and a ball cost $1.10 together. The bat costs $1.00 more than the ball. How much does the ball cost in dollars? Reply with only the number.", "answers": ["0.05", ".05", "5 cents"]}
+{"id": "r3", "prompt": "If 3 notebooks cost $12, how much do 5 notebooks cost at the same price? Reply with only the number.", "answers": ["20"]}
+{"id": "r4", "prompt": "What is 9 * 7? Reply with only the number.", "answers": ["63"]}
+{"id": "r5", "prompt": "A rectangle is 8 cm long and 3 cm wide. What is its area in square centimeters? Reply with only the number.", "answers": ["24"]}
+{"id": "r6", "prompt": "There are 4 boxes with 6 pencils each. Two pencils are lost. How many pencils remain? Reply with only the number.", "answers": ["22"]}
+{"id": "r7", "prompt": "What is the next number in the sequence 2, 4, 8, 16, ...? Reply with only the number.", "answers": ["32"]}
+{"id": "r8", "prompt": "If today is Wednesday, what day will it be in 3 days? Reply with only the day name.", "answers": ["saturday"]}
+{"id": "r9", "prompt": "A train leaves at 14:00 and the ride takes 90 minutes. At what time does it arrive? Use 24-hour time HH:MM.", "answers": ["15:30"]}
+{"id": "r10", "prompt": "Which is larger: 3/4 or 2/3? Reply with only the larger fraction.", "answers": ["3/4"]}

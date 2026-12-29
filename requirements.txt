@@ -1,0 +1,12 @@
+# Core lab (CPU or GPU). Install a matching torch build first if needed:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+transformers>=4.44
+accelerate>=0.33
+safetensors>=0.4
+sentencepiece>=0.2
+protobuf>=4.25
+matplotlib>=3.8
+pandas>=2.1
+numpy>=1.26
+psutil>=5.9

@@ -1,0 +1,35 @@
+The study of heat and motion grew out of workshop practice as much as from
+philosophy. Craftsmen learned that a dull tool wastes effort, that a boiler
+must be watched, and that a measurement is only as useful as the care taken
+in repeating it. Early engine builders did not speak of entropy, but they
+knew that some of the fire's work never reached the shaft.
+
+In laboratories the same habit appears in smaller form. A student records
+the mass of a crucible before and after heating, then repeats the trial
+because a single reading can hide a spill or a draft. The notebook is not
+decoration. It is the only way to tell a real change from a slip of the pen.
+
+Language models sit far from those benches, yet the same question returns
+when a network is compressed. If weights are stored with fewer bits, the
+model uses less memory and may run faster. The risk is that some parts of
+the computation were carrying more of the answer than others. Averages can
+hide that. A layer near the input may be shaping tokens into features the
+later layers reuse. A layer near the output may be writing the final choice
+among words. Attention maps mix information across positions. The feed
+forward blocks hold most of the parameters and often most of the stored
+energy of the network.
+
+This paragraph is part of a small held-out style sample for a coursework
+perplexity check. It is not a substitute for WikiText or a published
+language-model benchmark. The sentences mix ordinary exposition with the
+topic of the lab so that next-token prediction has both common words and
+a few technical ones. A compressed model that still tracks the grammar of
+these lines can still fail a short arithmetic question, which is why the
+lab also keeps a separate reasoning and code set.
+
+Public measurement also needs a plain statement of limits. A 0.5B model on
+a CPU is a teaching instrument. It can show a direction: which rescue set
+recovers more of the lost quality for a small memory cost. It cannot stand
+in for a 7B serving stack, a calibrated AWQ export, or a full eval harness.
+When a later run uses a GPU and a packed 4-bit kernel, the same CSV columns
+can be filled again and the plotting script will redraw the chart.

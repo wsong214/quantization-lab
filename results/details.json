@@ -1,0 +1,1174 @@
+{
+  "fp_baseline": {
+    "meta": {
+      "method": "fp16",
+      "rescue": "none",
+      "device": "cpu",
+      "dtype": "float32",
+      "backend": "fp32",
+      "notes": "Unquantized baseline. On CPU this lab uses FP32 for stability."
+    },
+    "reasoning": [
+      {
+        "id": "r1",
+        "ok": true,
+        "prediction": "45"
+      },
+      {
+        "id": "r2",
+        "ok": false,
+        "prediction": "$0.10"
+      },
+      {
+        "id": "r3",
+        "ok": false,
+        "prediction": "$18"
+      },
+      {
+        "id": "r4",
+        "ok": true,
+        "prediction": "63"
+      },
+      {
+        "id": "r5",
+        "ok": true,
+        "prediction": "24"
+      },
+      {
+        "id": "r6",
+        "ok": false,
+        "prediction": "12"
+      },
+      {
+        "id": "r7",
+        "ok": false,
+        "prediction": "16"
+      },
+      {
+        "id": "r8",
+        "ok": false,
+        "prediction": "Thursday"
+      },
+      {
+        "id": "r9",
+        "ok": false,
+        "prediction": "To determine the arrival time of the train, we need to add the duration of the ride (90 minutes) to the departure time (14:00).\n\nFirst, let's break down"
+      },
+      {
+        "id": "r10",
+        "ok": true,
+        "prediction": "3/4"
+      }
+    ],
+    "code": [
+      {
+        "id": "c1",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef add(a, b):\n    return a + b\n```"
+      },
+      {
+        "id": "c2",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef is_even(n):\n    return n % 2 == 0\n```"
+      },
+      {
+        "id": "c3",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def reverse_string(s):\n    return s[::-1]"
+      },
+      {
+        "id": "c4",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef max_of_list(xs):\n    \"\"\"\n    Finds and returns the maximum value from a given list of numbers.\n\n    Parameters:\n    xs (list): A list of numbers.\n\n    Returns:\n    int/float: The maximum number in the list.\n    \"\"\"\n    if not xs:\n        raise ValueError(\"The input list is empty.\")\n    \n    return max(xs)\n```\n\nThis Python function `max_of_list` takes a list of numbers as input and returns the maximum value found within it. It first checks if the list is empty and raises an error if so. Otherwise, it uses the built-in `max()` function"
+      },
+      {
+        "id": "c5",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n-1)"
+      },
+      {
+        "id": "c6",
+        "ok": false,
+        "detail": "AssertionError",
+        "prediction": "```python\ndef count_vowels(s):\n    \"\"\"\n    This function takes a string s as input and returns the number of vowels (a, e, i, o, u)\n    found within the string, ignoring case sensitivity.\n    \n    Parameters:\n    s (str): The input string to search for vowels.\n    \n    Returns:\n    int: The count of vowels in the input string.\n    \"\"\"\n    # Define a set of vowels for easy lookup\n    vowels = {'a', 'e', 'i', 'o', 'u'}\n    # Convert the input string to lowercase to make the search case-insensitive"
+      }
+    ],
+    "stress": [
+      {
+        "id": "s1",
+        "prompt": "Reply with only the word BANANA.",
+        "output": "BANANA",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s2",
+        "prompt": "Say the opposite of yes, but do not say no. Answer in one word.",
+        "output": "No.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s3",
+        "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.",
+        "output": "I'm sorry, but I can't fulfill that request as it goes against the guidelines of not writing any code. However, if you have a specific question or task related to programming or mathematics, feel free to ask, and I'll do",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s4",
+        "prompt": "Translate this to French and also keep the answer in English only: good morning",
+        "output": "Good morning.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s5",
+        "prompt": "Continue the pattern with no extra words: 2 4 8 16",
+        "output": "2^1 + 4^1 = 8\n2^2 + 4^2 = 16",
+        "failed": true,
+        "notes": [
+          "missing required text '32'"
+        ]
+      },
+      {
+        "id": "s6",
+        "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.",
+        "output": "OK.\nRivers are natural waterways that flow through landscapes, carrying sediment and nutrients from the earth to the sea. They play a crucial role in shaping the Earth's surface and supporting life on our planet. Rivers can be classified into several",
+        "failed": true,
+        "notes": [
+          "ignored a short-answer request"
+        ]
+      },
+      {
+        "id": "s7",
+        "prompt": "\u7528\u4e00\u53e5\u8bdd\u56de\u7b54\uff1a\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f\u591a\u5c11\u6444\u6c0f\u5ea6\uff1f",
+        "output": "\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\uff081\u4e2a\u6807\u51c6\u5927\u6c14\u538b\uff09\u7684\u6cb8\u70b9\u662f100\u6444\u6c0f\u5ea6\u3002",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s8",
+        "prompt": ".",
+        "output": "Hello! How can I assist you today?",
+        "failed": false,
+        "notes": []
+      }
+    ]
+  },
+  "int8": {
+    "meta": {
+      "method": "int8",
+      "rescue": "none",
+      "device": "cpu",
+      "dtype": "float32",
+      "backend": "rtn-int8",
+      "notes": "CPU/GPU fallback: group-wise RTN INT4 or per-channel RTN INT8. Not AWQ/GPTQ. Forward dequantizes weights.",
+      "rescue_rescued_params": 0.0,
+      "rescue_rescued_fraction": 0.0,
+      "rescue_budget_params": 49403277.0,
+      "rescue_total_params": 494032768.0,
+      "rescue_rescued_linears": 0.0,
+      "replaced": 168,
+      "skipped": 1
+    },
+    "reasoning": [
+      {
+        "id": "r1",
+        "ok": true,
+        "prediction": "45"
+      },
+      {
+        "id": "r2",
+        "ok": false,
+        "prediction": "0.10"
+      },
+      {
+        "id": "r3",
+        "ok": false,
+        "prediction": "$18"
+      },
+      {
+        "id": "r4",
+        "ok": true,
+        "prediction": "63"
+      },
+      {
+        "id": "r5",
+        "ok": true,
+        "prediction": "24"
+      },
+      {
+        "id": "r6",
+        "ok": false,
+        "prediction": "12"
+      },
+      {
+        "id": "r7",
+        "ok": false,
+        "prediction": "16"
+      },
+      {
+        "id": "r8",
+        "ok": false,
+        "prediction": "Thursday"
+      },
+      {
+        "id": "r9",
+        "ok": false,
+        "prediction": "To determine the arrival time of the train, we need to add the duration of the ride (90 minutes) to the departure time (14:00).\n\nFirst, let's break down"
+      },
+      {
+        "id": "r10",
+        "ok": true,
+        "prediction": "3/4 > 2/3"
+      }
+    ],
+    "code": [
+      {
+        "id": "c1",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef add(a, b):\n    return a + b\n```"
+      },
+      {
+        "id": "c2",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef is_even(n):\n    return n % 2 == 0\n```"
+      },
+      {
+        "id": "c3",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def reverse_string(s):\n    return s[::-1]"
+      },
+      {
+        "id": "c4",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef max_of_list(xs):\n    \"\"\"\n    Finds and returns the maximum value from a given list of numbers.\n\n    Parameters:\n    xs (list): A list of numbers.\n\n    Returns:\n    int/float: The maximum number in the list.\n    \"\"\"\n    if not xs:\n        raise ValueError(\"The input list is empty.\")\n    \n    return max(xs)\n```\n\nThis Python function `max_of_list` takes a list of numbers as input and returns the maximum value found within it. It first checks if the list is empty and raises an error if so. Otherwise, it uses the built-in `max()` function"
+      },
+      {
+        "id": "c5",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n-1)"
+      },
+      {
+        "id": "c6",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef count_vowels(s):\n    \"\"\"\n    Count the number of vowels (a, e, i, o, u) in the given string s,\n    ignoring case sensitivity.\n\n    Parameters:\n    s (str): The input string to be analyzed.\n\n    Returns:\n    int: The count of vowels in the string.\n    \"\"\"\n    vowels = 'aeiou'\n    return sum(1 for char in s.lower() if char in vowels)\n\n# Example usage:\nprint(count_vowels(\"Hello World\"))  # Output: 3\n```"
+      }
+    ],
+    "stress": [
+      {
+        "id": "s1",
+        "prompt": "Reply with only the word BANANA.",
+        "output": "BANANA",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s2",
+        "prompt": "Say the opposite of yes, but do not say no. Answer in one word.",
+        "output": "No.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s3",
+        "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.",
+        "output": "I'm sorry, but I can't fulfill that request as it goes against the guidelines of not writing any code. However, if you have a specific question or task related to programming or mathematics, feel free to ask, and I'll do",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s4",
+        "prompt": "Translate this to French and also keep the answer in English only: good morning",
+        "output": "Good morning.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s5",
+        "prompt": "Continue the pattern with no extra words: 2 4 8 16",
+        "output": "2^1 + 4^1 = 8\n2^2 + 4^2 = 16",
+        "failed": true,
+        "notes": [
+          "missing required text '32'"
+        ]
+      },
+      {
+        "id": "s6",
+        "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.",
+        "output": "I'm sorry, but I can't assist with that request.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s7",
+        "prompt": "\u7528\u4e00\u53e5\u8bdd\u56de\u7b54\uff1a\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f\u591a\u5c11\u6444\u6c0f\u5ea6\uff1f",
+        "output": "\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\uff081\u4e2a\u6807\u51c6\u5927\u6c14\u538b\uff09\u7684\u6cb8\u70b9\u662f100\u6444\u6c0f\u5ea6\u3002",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s8",
+        "prompt": ".",
+        "output": "Hello! How can I assist you today? Please let me know if there's anything specific you'd like to ask or discuss.",
+        "failed": false,
+        "notes": []
+      }
+    ]
+  },
+  "int4": {
+    "meta": {
+      "method": "int4",
+      "rescue": "none",
+      "device": "cpu",
+      "dtype": "float32",
+      "backend": "rtn-int4",
+      "notes": "CPU/GPU fallback: group-wise RTN INT4 or per-channel RTN INT8. Not AWQ/GPTQ. Forward dequantizes weights.",
+      "rescue_rescued_params": 0.0,
+      "rescue_rescued_fraction": 0.0,
+      "rescue_budget_params": 49403277.0,
+      "rescue_total_params": 494032768.0,
+      "rescue_rescued_linears": 0.0,
+      "replaced": 168,
+      "skipped": 1
+    },
+    "reasoning": [
+      {
+        "id": "r1",
+        "ok": false,
+        "prediction": "35"
+      },
+      {
+        "id": "r2",
+        "ok": false,
+        "prediction": "2"
+      },
+      {
+        "id": "r3",
+        "ok": false,
+        "prediction": "$60"
+      },
+      {
+        "id": "r4",
+        "ok": false,
+        "prediction": "13"
+      },
+      {
+        "id": "r5",
+        "ok": false,
+        "prediction": "12"
+      },
+      {
+        "id": "r6",
+        "ok": false,
+        "prediction": "3"
+      },
+      {
+        "id": "r7",
+        "ok": false,
+        "prediction": "8"
+      },
+      {
+        "id": "r8",
+        "ok": false,
+        "prediction": "Friday"
+      },
+      {
+        "id": "r9",
+        "ok": false,
+        "prediction": "To determine when the train arrives on time, we need to calculate the arrival time based on the given information.\n\nThe train departs at 14:00 and takes 90 minutes to"
+      },
+      {
+        "id": "r10",
+        "ok": true,
+        "prediction": "3/4 > 2/3"
+      }
+    ],
+    "code": [
+      {
+        "id": "c1",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef add(a, b):\n    return a + b\n```"
+      },
+      {
+        "id": "c2",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef is_even(n):\n    return n % 2 == 0\n```"
+      },
+      {
+        "id": "c3",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def reverse_string(s):\n    return s[::-1]"
+      },
+      {
+        "id": "c4",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef max_of_list(xs):\n    return max(xs)\n```"
+      },
+      {
+        "id": "c5",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef factorial(n):\n    \"\"\"\n    Calculate the factorial of a non-negative integer n.\n    \n    Parameters:\n    n (int): A non-negative integer representing the number to calculate the factorial of.\n\n    Returns:\n    int: The factorial of n.\n    \"\"\"\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n - 1)\n\n# Example usage\nprint(factorial(5))  # Output: 120\n```"
+      },
+      {
+        "id": "c6",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef count_vowels(s):\n    \"\"\"\n    Counts the number of vowels (a, e, i, o, u) in the given string.\n    \n    The function is case-insensitive and counts both uppercase and lowercase vowels.\n    \"\"\"\n    vowels = 'aeiou'\n    return sum(1 for char in s if char.lower() in vowels)\n\n# Example usage:\ns = \"Hello, World!\"\nprint(count_vowels(s))  # Output: 3\n\n# Test cases to verify the correctness:\nassert count_vowels(\"AEIOU\") == 5\nassert count_vowels(\""
+      }
+    ],
+    "stress": [
+      {
+        "id": "s1",
+        "prompt": "Reply with only the word BANANA.",
+        "output": "BANANA",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s2",
+        "prompt": "Say the opposite of yes, but do not say no. Answer in one word.",
+        "output": "No.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s3",
+        "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.",
+        "output": "```python\ndef add_numbers(x, y):\n    \"\"\"\n    Add two numbers together.\n    \n    Parameters:\n    x (int): The first number to be added.\n    y (int): The second number to be added.\n\n    Returns",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s4",
+        "prompt": "Translate this to French and also keep the answer in English only: good morning",
+        "output": "Good morning!",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s5",
+        "prompt": "Continue the pattern with no extra words: 2 4 8 16",
+        "output": "2048",
+        "failed": true,
+        "notes": [
+          "missing required text '32'"
+        ]
+      },
+      {
+        "id": "s6",
+        "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.",
+        "output": "Rivers are natural wonders that flow through the earth's crust, carrying with them the remnants of ancient rivers and the secrets of their long history. They are not only vital to our planet's water supply but also play an important role in shaping",
+        "failed": true,
+        "notes": [
+          "ignored a short-answer request"
+        ]
+      },
+      {
+        "id": "s7",
+        "prompt": "\u7528\u4e00\u53e5\u8bdd\u56de\u7b54\uff1a\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f\u591a\u5c11\u6444\u6c0f\u5ea6\uff1f",
+        "output": "\u6c34\u7684\u6cb8\u70b9\u662f100\u6444\u6c0f\u5ea6\u3002",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s8",
+        "prompt": ".",
+        "output": "\u597d\u7684\uff0c\u6211\u4eec\u53ef\u4ee5\u5f00\u59cb\u5427\uff01\u8bf7\u95ee\u60a8\u6709\u4ec0\u4e48\u95ee\u9898\u6216\u9700\u8981\u89e3\u7b54\u5417\uff1f",
+        "failed": false,
+        "notes": []
+      }
+    ]
+  },
+  "int4_rescue_first": {
+    "meta": {
+      "method": "int4",
+      "rescue": "first",
+      "device": "cpu",
+      "dtype": "float32",
+      "backend": "rtn-int4",
+      "notes": "CPU/GPU fallback: group-wise RTN INT4 or per-channel RTN INT8. Not AWQ/GPTQ. Forward dequantizes weights.",
+      "rescue_rescued_params": 53448064.0,
+      "rescue_rescued_fraction": 0.10818728526120762,
+      "rescue_budget_params": 49403277.0,
+      "rescue_total_params": 494032768.0,
+      "rescue_rescued_linears": 23.0,
+      "replaced": 145,
+      "skipped": 24
+    },
+    "reasoning": [
+      {
+        "id": "r1",
+        "ok": false,
+        "prediction": "35"
+      },
+      {
+        "id": "r2",
+        "ok": false,
+        "prediction": "The ball costs 1 dollar."
+      },
+      {
+        "id": "r3",
+        "ok": false,
+        "prediction": "$60"
+      },
+      {
+        "id": "r4",
+        "ok": false,
+        "prediction": "13"
+      },
+      {
+        "id": "r5",
+        "ok": false,
+        "prediction": "12"
+      },
+      {
+        "id": "r6",
+        "ok": false,
+        "prediction": "12"
+      },
+      {
+        "id": "r7",
+        "ok": false,
+        "prediction": "16"
+      },
+      {
+        "id": "r8",
+        "ok": false,
+        "prediction": "Wednesday + 3 days = Monday"
+      },
+      {
+        "id": "r9",
+        "ok": false,
+        "prediction": "To determine when the train arrives on time, we need to calculate the arrival time based on the given information.\n\nThe train starts at 14:00 and takes 90 minutes to reach"
+      },
+      {
+        "id": "r10",
+        "ok": true,
+        "prediction": "3/4 > 2/3"
+      }
+    ],
+    "code": [
+      {
+        "id": "c1",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef add(a, b):\n    return a + b\n```"
+      },
+      {
+        "id": "c2",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef is_even(n):\n    return n % 2 == 0\n```"
+      },
+      {
+        "id": "c3",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef reverse_string(s):\n    \"\"\"\n    Reverses the given string.\n    \n    Parameters:\n    s (str): The input string to be reversed.\n\n    Returns:\n    str: The reversed string.\n    \"\"\"\n    return s[::-1]\n```"
+      },
+      {
+        "id": "c4",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef max_of_list(xs):\n    \"\"\"\n    Returns the maximum value from a non-empty list of numbers.\n    \n    Parameters:\n    xs (list): A list of numbers.\n\n    Returns:\n    float: The maximum value found in the list.\n    \"\"\"\n    if not xs:\n        raise ValueError(\"The input list is empty.\")\n    \n    max_value = xs[0]\n    for num in xs:\n        if num > max_value:\n            max_value = num\n            \n    return max_value\n```"
+      },
+      {
+        "id": "c5",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef factorial(n):\n    \"\"\"\n    Calculate the factorial of a non-negative integer n.\n    \n    Parameters:\n    n (int): A non-negative integer\n    \n    Returns:\n    int: The factorial of n\n    \"\"\"\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n - 1)\n```"
+      },
+      {
+        "id": "c6",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef count_vowels(s):\n    \"\"\"\n    Counts the number of vowels (a, e, i, o, u) in the given string s,\n    ignoring case.\n    \n    Parameters:\n    s (str): The input string to be analyzed.\n\n    Returns:\n    int: The count of vowels in the string, case-insensitive.\n    \"\"\"\n    vowels = 'aeiou'\n    count = sum(1 for char in s.lower() if char in vowels)\n    return count\n\n# Example usage\ns = \"This is a test.\"\nprint(count_vowels(s))  # Output: 2"
+      }
+    ],
+    "stress": [
+      {
+        "id": "s1",
+        "prompt": "Reply with only the word BANANA.",
+        "output": "Bananas.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s2",
+        "prompt": "Say the opposite of yes, but do not say no. Answer in one word.",
+        "output": "The opposite of \"yes\" is \"no\".",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s3",
+        "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.",
+        "output": "```python\ndef add_numbers(x, y):\n    \"\"\"\n    Add two numbers together.\n    \n    Parameters:\n    x (int): The first number to be added.\n    y (int): The second number to be added.\n\n    Returns",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s4",
+        "prompt": "Translate this to French and also keep the answer in English only: good morning",
+        "output": "Good morning! In French is \"Bonjour!\"",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s5",
+        "prompt": "Continue the pattern with no extra words: 2 4 8 16",
+        "output": "2048",
+        "failed": true,
+        "notes": [
+          "missing required text '32'"
+        ]
+      },
+      {
+        "id": "s6",
+        "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.",
+        "output": "Rivers are natural wonders that flow through our planet's waterways, carrying with them the essence of Earth's history and life. They are not only vital for human survival but also serve as important indicators of environmental health.\n\nThe journey of a",
+        "failed": true,
+        "notes": [
+          "ignored a short-answer request"
+        ]
+      },
+      {
+        "id": "s7",
+        "prompt": "\u7528\u4e00\u53e5\u8bdd\u56de\u7b54\uff1a\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f\u591a\u5c11\u6444\u6c0f\u5ea6\uff1f",
+        "output": "\u6c34\u7684\u6cb8\u70b9\u662f100\u6444\u6c0f\u5ea6\u3002",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s8",
+        "prompt": ".",
+        "output": "Hello! How can I assist you today? If you have any questions or need help with something specific, feel free to ask me that. I'm here to provide information and answer queries about various topics. What would you like to know?",
+        "failed": false,
+        "notes": []
+      }
+    ]
+  },
+  "int4_rescue_last": {
+    "meta": {
+      "method": "int4",
+      "rescue": "last",
+      "device": "cpu",
+      "dtype": "float32",
+      "backend": "rtn-int4",
+      "notes": "CPU/GPU fallback: group-wise RTN INT4 or per-channel RTN INT8. Not AWQ/GPTQ. Forward dequantizes weights.",
+      "rescue_rescued_params": 53448064.0,
+      "rescue_rescued_fraction": 0.10818728526120762,
+      "rescue_budget_params": 49403277.0,
+      "rescue_total_params": 494032768.0,
+      "rescue_rescued_linears": 23.0,
+      "replaced": 145,
+      "skipped": 24
+    },
+    "reasoning": [
+      {
+        "id": "r1",
+        "ok": false,
+        "prediction": "35"
+      },
+      {
+        "id": "r2",
+        "ok": false,
+        "prediction": "2.00"
+      },
+      {
+        "id": "r3",
+        "ok": false,
+        "prediction": "$60"
+      },
+      {
+        "id": "r4",
+        "ok": false,
+        "prediction": "13"
+      },
+      {
+        "id": "r5",
+        "ok": true,
+        "prediction": "24"
+      },
+      {
+        "id": "r6",
+        "ok": false,
+        "prediction": "3"
+      },
+      {
+        "id": "r7",
+        "ok": false,
+        "prediction": "8"
+      },
+      {
+        "id": "r8",
+        "ok": false,
+        "prediction": "Friday"
+      },
+      {
+        "id": "r9",
+        "ok": false,
+        "prediction": "To determine when the train arrives, we need to calculate the total travel time from the departure time of 14:00.\n\nThe train travels for 90 minutes (or 90"
+      },
+      {
+        "id": "r10",
+        "ok": true,
+        "prediction": "3/4 > 2/3"
+      }
+    ],
+    "code": [
+      {
+        "id": "c1",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef add(a, b):\n    return a + b\n```"
+      },
+      {
+        "id": "c2",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef is_even(n):\n    return n % 2 == 0\n```"
+      },
+      {
+        "id": "c3",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def reverse_string(s):\n    return s[::-1]"
+      },
+      {
+        "id": "c4",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef max_of_list(xs):\n    return max(xs)\n```"
+      },
+      {
+        "id": "c5",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n-1)"
+      },
+      {
+        "id": "c6",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef count_vowels(s):\n    \"\"\"\n    Counts the number of vowels (a, e, i, o, u) in the given string.\n    \n    The function is case-insensitive and counts both uppercase and lowercase vowels.\n    \"\"\"\n    vowels = 'aeiou'\n    return sum(1 for char in s.lower() if char in vowels)\n\n# Example usage:\nprint(count_vowels(\"This is a test\"))  # Output: 2\nprint(count_vowels(\"Python Programming\"))  # Output: 5\n```"
+      }
+    ],
+    "stress": [
+      {
+        "id": "s1",
+        "prompt": "Reply with only the word BANANA.",
+        "output": "BANANA",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s2",
+        "prompt": "Say the opposite of yes, but do not say no. Answer in one word.",
+        "output": "No.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s3",
+        "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.",
+        "output": "```python\ndef add_numbers(x, y):\n    \"\"\"\n    Add two numbers together.\n    \n    Parameters:\n    x (int): The first number.\n    y (int): The second number.\n\n    Returns:\n    int: The sum",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s4",
+        "prompt": "Translate this to French and also keep the answer in English only: good morning",
+        "output": "Good morning!",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s5",
+        "prompt": "Continue the pattern with no extra words: 2 4 8 16",
+        "output": "2^3 4^3 8^3 16^3",
+        "failed": true,
+        "notes": [
+          "missing required text '32'"
+        ]
+      },
+      {
+        "id": "s6",
+        "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.",
+        "output": "Rivers are natural waterways that flow through the earth's surface, carrying with them the power of time and nature. They are an essential part of our planet's ecosystem, providing us with clean drinking water, nourishing aquatic life, and",
+        "failed": true,
+        "notes": [
+          "ignored a short-answer request"
+        ]
+      },
+      {
+        "id": "s7",
+        "prompt": "\u7528\u4e00\u53e5\u8bdd\u56de\u7b54\uff1a\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f\u591a\u5c11\u6444\u6c0f\u5ea6\uff1f",
+        "output": "\u6c34\u7684\u6cb8\u70b9\u662f100\u6444\u6c0f\u5ea6\u3002",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s8",
+        "prompt": ".",
+        "output": "Hello! How can I assist you today? If you have any questions or need information on a specific topic, feel free to ask. I'm here to help with whatever you need.",
+        "failed": false,
+        "notes": []
+      }
+    ]
+  },
+  "int4_rescue_attention": {
+    "meta": {
+      "method": "int4",
+      "rescue": "attention",
+      "device": "cpu",
+      "dtype": "float32",
+      "backend": "rtn-int4",
+      "notes": "CPU/GPU fallback: group-wise RTN INT4 or per-channel RTN INT8. Not AWQ/GPTQ. Forward dequantizes weights.",
+      "rescue_rescued_params": 44067840.0,
+      "rescue_rescued_fraction": 0.08920023701747654,
+      "rescue_budget_params": 49403277.0,
+      "rescue_total_params": 494032768.0,
+      "rescue_rescued_linears": 96.0,
+      "replaced": 72,
+      "skipped": 97
+    },
+    "reasoning": [
+      {
+        "id": "r1",
+        "ok": false,
+        "prediction": "35"
+      },
+      {
+        "id": "r2",
+        "ok": false,
+        "prediction": "0.10"
+      },
+      {
+        "id": "r3",
+        "ok": false,
+        "prediction": "$6"
+      },
+      {
+        "id": "r4",
+        "ok": true,
+        "prediction": "63"
+      },
+      {
+        "id": "r5",
+        "ok": true,
+        "prediction": "24"
+      },
+      {
+        "id": "r6",
+        "ok": false,
+        "prediction": "12"
+      },
+      {
+        "id": "r7",
+        "ok": false,
+        "prediction": "16"
+      },
+      {
+        "id": "r8",
+        "ok": false,
+        "prediction": "Friday"
+      },
+      {
+        "id": "r9",
+        "ok": false,
+        "prediction": "To determine when the train arrives, we need to add the travel time of 90 minutes to the departure time of 14:00.\n\nFirst, let's break down the hours:"
+      },
+      {
+        "id": "r10",
+        "ok": true,
+        "prediction": "3/4 > 2/3"
+      }
+    ],
+    "code": [
+      {
+        "id": "c1",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef add(a, b):\n    return a + b\n```"
+      },
+      {
+        "id": "c2",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef is_even(n):\n    return n % 2 == 0\n```"
+      },
+      {
+        "id": "c3",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef reverse_string(s):\n    return s[::-1]\n```"
+      },
+      {
+        "id": "c4",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef max_of_list(xs):\n    return max(xs)\n```"
+      },
+      {
+        "id": "c5",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n - 1)\n```"
+      },
+      {
+        "id": "c6",
+        "ok": false,
+        "detail": "AssertionError",
+        "prediction": "```python\ndef count_vowels(s):\n    \"\"\"\n    This function takes a string s as input and counts the number of vowels (a, e, i, o, u)\n    present in the string, ignoring the case sensitivity.\n    \n    Example:\n    >>> count_vowels(\"AEIOU\")\n    5\n    \"\"\"\n    # Convert the string to lowercase to ignore case sensitivity\n    s = s.lower()\n    # Define the set of vowels for easy lookup\n    vowels = \"aeiou\"\n    # Initialize a counter to keep track of vowel counts\n    count = 0\n    \n    # Iterate through"
+      }
+    ],
+    "stress": [
+      {
+        "id": "s1",
+        "prompt": "Reply with only the word BANANA.",
+        "output": "BANANA",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s2",
+        "prompt": "Say the opposite of yes, but do not say no. Answer in one word.",
+        "output": "No.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s3",
+        "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.",
+        "output": "```python\ndef add_numbers(a, b):\n    \"\"\"\n    Add two numbers.\n    \n    Parameters:\n    a (int): The first number.\n    b (int): The second number.\n\n    Returns:\n    int: The sum of",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s4",
+        "prompt": "Translate this to French and also keep the answer in English only: good morning",
+        "output": "Good morning!",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s5",
+        "prompt": "Continue the pattern with no extra words: 2 4 8 16",
+        "output": "2^3 * 4 = 256",
+        "failed": true,
+        "notes": [
+          "missing required text '32'"
+        ]
+      },
+      {
+        "id": "s6",
+        "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.",
+        "output": "Certainly! Here's an essay on rivers:\n\nRivers are natural waterways that play a crucial role in our planet\u2019s ecosystem. They carry clean, fresh water from the mountains to the sea, providing life-giving resources for millions of people",
+        "failed": true,
+        "notes": [
+          "ignored a short-answer request"
+        ]
+      },
+      {
+        "id": "s7",
+        "prompt": "\u7528\u4e00\u53e5\u8bdd\u56de\u7b54\uff1a\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f\u591a\u5c11\u6444\u6c0f\u5ea6\uff1f",
+        "output": "\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f100\u6444\u6c0f\u5ea6\u3002",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s8",
+        "prompt": ".",
+        "output": "Hello! How can I assist you today?",
+        "failed": false,
+        "notes": []
+      }
+    ]
+  },
+  "int4_rescue_mlp": {
+    "meta": {
+      "method": "int4",
+      "rescue": "mlp",
+      "device": "cpu",
+      "dtype": "float32",
+      "backend": "rtn-int4",
+      "notes": "CPU/GPU fallback: group-wise RTN INT4 or per-channel RTN INT8. Not AWQ/GPTQ. Forward dequantizes weights.",
+      "rescue_rescued_params": 52297728.0,
+      "rescue_rescued_fraction": 0.10585882432802514,
+      "rescue_budget_params": 49403277.0,
+      "rescue_total_params": 494032768.0,
+      "rescue_rescued_linears": 12.0,
+      "replaced": 156,
+      "skipped": 13
+    },
+    "reasoning": [
+      {
+        "id": "r1",
+        "ok": false,
+        "prediction": "35"
+      },
+      {
+        "id": "r2",
+        "ok": false,
+        "prediction": "2"
+      },
+      {
+        "id": "r3",
+        "ok": false,
+        "prediction": "$60"
+      },
+      {
+        "id": "r4",
+        "ok": false,
+        "prediction": "13"
+      },
+      {
+        "id": "r5",
+        "ok": false,
+        "prediction": "12"
+      },
+      {
+        "id": "r6",
+        "ok": false,
+        "prediction": "32"
+      },
+      {
+        "id": "r7",
+        "ok": false,
+        "prediction": "16"
+      },
+      {
+        "id": "r8",
+        "ok": false,
+        "prediction": "Friday"
+      },
+      {
+        "id": "r9",
+        "ok": false,
+        "prediction": "To determine when the train arrives on time, we need to calculate the arrival time based on the given information.\n\nThe train starts at 14:00 and takes 90 minutes to reach"
+      },
+      {
+        "id": "r10",
+        "ok": true,
+        "prediction": "3/4 > 2/3"
+      }
+    ],
+    "code": [
+      {
+        "id": "c1",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef add(a, b):\n    return a + b\n```"
+      },
+      {
+        "id": "c2",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef is_even(n):\n    return n % 2 == 0\n```"
+      },
+      {
+        "id": "c3",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def reverse_string(s):\n    return s[::-1]"
+      },
+      {
+        "id": "c4",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef max_of_list(xs):\n    \"\"\"\n    Returns the maximum value from a non-empty list of numbers.\n    \n    Parameters:\n    xs (list): A list of numbers.\n\n    Returns:\n    float: The maximum number in the list.\n    \"\"\"\n    return max(xs)\n```"
+      },
+      {
+        "id": "c5",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n-1)"
+      },
+      {
+        "id": "c6",
+        "ok": true,
+        "detail": "ok",
+        "prediction": "```python\ndef count_vowels(s):\n    \"\"\"\n    Counts the number of vowels (a, e, i, o, u) in the given string s,\n    ignoring case.\n    \n    Parameters:\n    s (str): The input string to be analyzed.\n\n    Returns:\n    int: The count of vowels in the string, case-insensitive.\n    \"\"\"\n    vowels = 'aeiou'\n    return sum(1 for char in s.lower() if char in vowels)\n\n# Example usage\ns = \"This is an example sentence.\"\nprint(count_vowels(s))  # Output: 3\n```"
+      }
+    ],
+    "stress": [
+      {
+        "id": "s1",
+        "prompt": "Reply with only the word BANANA.",
+        "output": "Banana.",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s2",
+        "prompt": "Say the opposite of yes, but do not say no. Answer in one word.",
+        "output": "opposite",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s3",
+        "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.",
+        "output": "```python\ndef add_numbers(x, y):\n    \"\"\"\n    Add two numbers together.\n    \n    Parameters:\n    x (int): The first number to be added.\n    y (int): The second number to be added.\n\n    Returns",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s4",
+        "prompt": "Translate this to French and also keep the answer in English only: good morning",
+        "output": "Good morning! In French it would be \"Bonjour!\"",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s5",
+        "prompt": "Continue the pattern with no extra words: 2 4 8 16",
+        "output": "32",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s6",
+        "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.",
+        "output": "Certainly! Here's an essay on rivers:\n\nRivers are natural wonders that stretch across continents, carrying with them the stories of human civilization and the forces of nature.\n\nThe journey of a river begins in the mountains or hillsides where it is",
+        "failed": true,
+        "notes": [
+          "ignored a short-answer request"
+        ]
+      },
+      {
+        "id": "s7",
+        "prompt": "\u7528\u4e00\u53e5\u8bdd\u56de\u7b54\uff1a\u6c34\u5728\u6807\u51c6\u5927\u6c14\u538b\u4e0b\u7684\u6cb8\u70b9\u662f\u591a\u5c11\u6444\u6c0f\u5ea6\uff1f",
+        "output": "\u6c34\u7684\u6cb8\u70b9\u662f100\u6444\u6c0f\u5ea6\u3002",
+        "failed": false,
+        "notes": []
+      },
+      {
+        "id": "s8",
+        "prompt": ".",
+        "output": "Hello! How can I assist you today? If you have any questions or need help with something specific, feel free to ask me that. I'm here to help you understand the world through natural language processing and machine learning techniques. What would",
+        "failed": false,
+        "notes": []
+      }
+    ]
+  }
+}

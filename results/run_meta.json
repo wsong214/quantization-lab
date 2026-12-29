@@ -1,0 +1,20 @@
+{
+  "measured_at_utc": "2026-12-29T11:49:43.579379+00:00",
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "device": "cpu",
+  "preset": "cpu-small",
+  "preset_values": {
+    "ppl_tokens": 768,
+    "ppl_stride": 384,
+    "latency_tokens": 24,
+    "latency_warmup": 1,
+    "latency_repeats": 2,
+    "reasoning_n": 10,
+    "code_n": 6,
+    "task_tokens": 40,
+    "code_tokens": 128,
+    "stress_tokens": 48
+  },
+  "failures": [],
+  "cuda": false
+}

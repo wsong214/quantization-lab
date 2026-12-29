@@ -1,0 +1,6 @@
+# Optional GPU backends. Install after requirements.txt on a CUDA machine.
+# AWQ / GPTQ wheels are version-sensitive; bitsandbytes NF4 is the fallback.
+-r requirements.txt
+bitsandbytes>=0.43
+# autoawq
+# auto-gptq

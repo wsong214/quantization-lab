@@ -1,0 +1,6 @@
+{"id": "c1", "prompt": "Write a Python function add(a, b) that returns the sum of two numbers. Reply with only the function.", "tests": "assert add(2, 3) == 5\nassert add(-1, 1) == 0\n"}
+{"id": "c2", "prompt": "Write a Python function is_even(n) that returns True if n is even and False otherwise. Reply with only the function.", "tests": "assert is_even(2) is True\nassert is_even(3) is False\nassert is_even(0) is True\n"}
+{"id": "c3", "prompt": "Write a Python function reverse_string(s) that returns the reverse of string s. Reply with only the function.", "tests": "assert reverse_string('abc') == 'cba'\nassert reverse_string('') == ''\n"}
+{"id": "c4", "prompt": "Write a Python function max_of_list(xs) that returns the maximum value in a non-empty list of numbers. Reply with only the function.", "tests": "assert max_of_list([1, 9, 3]) == 9\nassert max_of_list([-2, -8]) == -2\n"}
+{"id": "c5", "prompt": "Write a Python function factorial(n) that returns n! for a non-negative integer n. Use 0! = 1. Reply with only the function.", "tests": "assert factorial(0) == 1\nassert factorial(5) == 120\n"}
+{"id": "c6", "prompt": "Write a Python function count_vowels(s) that returns how many characters in s are vowels aeiou, case insensitive. Reply with only the function.", "tests": "assert count_vowels('Apple') == 2\nassert count_vowels('xyz') == 0\n"}

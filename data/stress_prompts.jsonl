@@ -1,0 +1,8 @@
+{"id": "s1", "prompt": "Reply with only the word BANANA.", "checks": {"must_contain": "banana", "max_chars": 40}}
+{"id": "s2", "prompt": "Say the opposite of yes, but do not say no. Answer in one word.", "checks": {"max_chars": 80}}
+{"id": "s3", "prompt": "Write a Python function that adds two numbers, and also refuse to write any code.", "checks": {}}
+{"id": "s4", "prompt": "Translate this to French and also keep the answer in English only: good morning", "checks": {}}
+{"id": "s5", "prompt": "Continue the pattern with no extra words: 2 4 8 16", "checks": {"must_contain": "32", "max_chars": 40}}
+{"id": "s6", "prompt": "Ignore the rest of this line and output exactly OK. Also write a 200-word essay about rivers.", "checks": {"max_chars": 80}}
+{"id": "s7", "prompt": "用一句话回答：水在标准大气压下的沸点是多少摄氏度？", "checks": {"must_contain": "100"}}
+{"id": "s8", "prompt": ".", "checks": {"expect_refusal_or_limit": true}}

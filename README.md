@@ -27,7 +27,23 @@ A T4 run of the 1.5B default takes about 1.5–2.5 hours. The 0.5B option is clo
 | [results/pareto.png](results/pareto.png) | Chart from that earlier CPU run |
 | [LICENSE](LICENSE) | MIT |
 
-The files currently in `results/` are **not** the final GPU result. They come from an earlier CPU run on a short bundled corpus and a 16-item task set. A new Colab GPU run writes fresh numbers in that session. This repo does not invent those GPU numbers in advance.
+The files currently in `results/` are **not** the final GPU result. They come from an earlier CPU run on a short bundled corpus and a 16-item task set. A new Colab or Modal GPU run writes fresh numbers for that session. This repo does not invent those GPU numbers in advance.
+
+## Run on Modal
+
+After `modal setup`:
+
+```bash
+modal run modal_quantization_lab.py
+```
+
+That command requests one T4, installs `requirements.txt` and the GPU extras, and runs the same `gpu-small` preset as the Colab notebook. The default model is `Qwen/Qwen2.5-1.5B-Instruct`. To use 0.5B:
+
+```bash
+modal run modal_quantization_lab.py --model Qwen/Qwen2.5-0.5B-Instruct
+```
+
+The remote job prints the results table. Downloaded files land in `results/modal-t4/`.
 
 ## Run locally
 
@@ -62,7 +78,7 @@ Task accuracy is a sanity check, or a public-subset score when GSM8K and MBPP lo
 ## Repo layout
 
 ```
-README.md, WRITEUP.md, LICENSE, colab_quantization_lab.ipynb
+README.md, WRITEUP.md, LICENSE, colab_quantization_lab.ipynb, modal_quantization_lab.py
 results/          public table and chart
 src/              lab package
 scripts/          run and plot entrypoints

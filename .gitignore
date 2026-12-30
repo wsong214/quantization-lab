@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 results/run.log
+results/modal-t4/
 experiments/**/run.log
 .mypy_cache/
 .cache/

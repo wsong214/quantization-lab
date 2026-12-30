@@ -31,10 +31,16 @@ The files currently in `results/` are **not** the final GPU result. They come fr
 
 ## Run on Modal
 
-After `modal setup`:
+After `modal setup`, and with a Modal secret named `huggingface-secret`:
 
 ```bash
 modal run modal_quantization_lab.py
+```
+
+To cancel a running job:
+
+```bash
+modal app stop quantization-lab --yes
 ```
 
 That command requests one T4, installs `requirements.txt` and the GPU extras, and runs the same `gpu-small` preset as the Colab notebook. The default model is `Qwen/Qwen2.5-1.5B-Instruct`. To use 0.5B:

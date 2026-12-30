@@ -85,16 +85,40 @@ def _download_volume(local_dir: Path) -> list[Path]:
     return written
 
 
+def _ensure_hf_token() -> None:
+    """Make sure Hugging Face sees HF_TOKEN. Never print secret values."""
+    if os.environ.get("HF_TOKEN"):
+        os.environ.setdefault("HUGGING_FACE_HUB_TOKEN", os.environ["HF_TOKEN"])
+        print("HF_TOKEN is set")
+        return
+    for key in (
+        "HUGGING_FACE_HUB_TOKEN",
+        "HUGGINGFACE_TOKEN",
+        "HUGGINGFACE_HUB_TOKEN",
+        "HF_API_TOKEN",
+        "HUGGING_FACE_TOKEN",
+    ):
+        value = os.environ.get(key)
+        if value:
+            os.environ["HF_TOKEN"] = value
+            os.environ.setdefault("HUGGING_FACE_HUB_TOKEN", value)
+            print(f"Mapped {key} to HF_TOKEN")
+            return
+    print("No Hugging Face token found in the environment")
+
+
 @app.function(
     image=image,
     gpu="T4",
     timeout=6 * 60 * 60,
     memory=16384,
     volumes={RESULTS_MOUNT: results_vol, HF_MOUNT: hf_vol},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
 )
 def run_gpu_lab(model_id: str = DEFAULT_MODEL) -> str:
     import torch
 
+    _ensure_hf_token()
     sys.path.insert(0, str(Path(REMOTE_ROOT) / "src"))
     from quantlab.experiment import run_lab
 

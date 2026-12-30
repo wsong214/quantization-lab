@@ -254,6 +254,8 @@ def run_lab(
     device_name: str = "auto",
     preset_name: str | None = None,
     out_dir: Path | None = None,
+    resume: bool = False,
+    on_checkpoint=None,
 ) -> Path:
     device = resolve_device(device_name)
     if preset_name is None:
@@ -274,8 +276,32 @@ def run_lab(
     rows: list[dict[str, Any]] = []
     details: dict[str, Any] = {}
     failures: list[str] = []
+    done_ids: set[str] = set()
+
+    csv_path = out_dir / "results.csv"
+    details_path = out_dir / "details.json"
+    if resume and csv_path.exists():
+        with csv_path.open(encoding="utf-8", newline="") as handle:
+            for old in csv.DictReader(handle):
+                if old.get("status") == "measured" and old.get("model_id") == model_id:
+                    rows.append(old)
+                    done_ids.add(old["run_id"])
+        if details_path.exists():
+            details = json.loads(details_path.read_text(encoding="utf-8"))
+        if done_ids:
+            print(f"resume: keeping measured rows {sorted(done_ids)}", flush=True)
+
+    def _checkpoint() -> None:
+        _write_csv(csv_path, rows)
+        details_path.write_text(json.dumps(details, indent=2), encoding="utf-8")
+        _write_stress_notes(out_dir / "stress_notes.md", details)
+        if on_checkpoint is not None:
+            on_checkpoint()
 
     for recipe in recipes:
+        if recipe["run_id"] in done_ids:
+            print(f"== {recipe['run_id']} == skipped, already measured", flush=True)
+            continue
         print(f"== {recipe['run_id']} ==", flush=True)
         try:
             row, detail = run_one(recipe, tokenizer, model_id, str(device), preset, evals)
@@ -303,9 +329,7 @@ def run_lab(
                 }
             )
             traceback.print_exc()
-
-    csv_path = out_dir / "results.csv"
-    _write_csv(csv_path, rows)
+        _checkpoint()
     meta = {
         "measured_at_utc": datetime.now(timezone.utc).isoformat(),
         "model_id": model_id,

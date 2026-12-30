@@ -151,10 +151,23 @@ class QuantLinear(nn.Module):
             )
         return dequantize_weight_int8(self.qweight, self.scales, dtype)
 
+    def _apply(self, fn, recurse=True):
+        # Drop the unpacked cache if the module moves device or dtype.
+        self._cached_weight = None
+        self._cached_dtype = None
+        return super()._apply(fn, recurse=recurse)
+
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
-        weight = self.dequantized_weight(inputs.dtype)
+        # Unpack once per dtype. The teaching kernel still stores INT4/INT8,
+        # but dequantizing on every generated token made T4 decode too slow
+        # for the GSM8K/MBPP grid.
+        cached = getattr(self, "_cached_weight", None)
+        if cached is None or getattr(self, "_cached_dtype", None) != inputs.dtype:
+            cached = self.dequantized_weight(inputs.dtype)
+            self._cached_weight = cached
+            self._cached_dtype = inputs.dtype
         bias = None if self.bias is None else self.bias.to(dtype=inputs.dtype)
-        return F.linear(inputs, weight, bias)
+        return F.linear(inputs, cached, bias)
 
 
 def iter_named_linears(module: nn.Module) -> Iterable[tuple[str, nn.Linear]]:

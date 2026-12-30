@@ -54,6 +54,18 @@ def test_int4_roundtrip_shapes_and_error():
     assert err < 0.2
 
 
+def test_quant_linear_caches_dequantized_weight():
+    torch.manual_seed(2)
+    linear = nn.Linear(16, 8, bias=False)
+    quant = QuantLinear.from_linear(linear, bits=4, group_size=8)
+    x = torch.randn(2, 16)
+    with torch.no_grad():
+        first = quant(x)
+        second = quant(x)
+    assert torch.allclose(first, second)
+    assert getattr(quant, "_cached_weight", None) is not None
+
+
 def test_quant_linear_matches_linear_roughly():
     torch.manual_seed(1)
     linear = nn.Linear(32, 12, bias=True)

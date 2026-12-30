@@ -12,7 +12,6 @@ Optional:
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -25,8 +24,16 @@ ALLOWED_MODELS = (
     "Qwen/Qwen2.5-1.5B-Instruct",
     "Qwen/Qwen2.5-0.5B-Instruct",
 )
+RESULTS_MOUNT = "/vol"
+HF_MOUNT = "/root/.cache/huggingface"
 
 app = modal.App("quantization-lab")
+results_vol = modal.Volume.from_name(
+    "quantization-lab-results", create_if_missing=True, version=2
+)
+hf_vol = modal.Volume.from_name(
+    "quantization-lab-hf-cache", create_if_missing=True, version=2
+)
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -38,6 +45,7 @@ image = (
         "pip install autoawq || echo 'autoawq install failed; packed AWQ may fall back to GPTQ'",
         "pip install gptqmodel || pip install optimum auto-gptq || echo 'GPTQ install failed; packed row may be not_measured'",
     )
+    .env({"HF_HOME": HF_MOUNT, "HF_HUB_CACHE": f"{HF_MOUNT}/hub"})
     .add_local_dir(
         str(ROOT),
         remote_path=REMOTE_ROOT,
@@ -52,19 +60,43 @@ image = (
 )
 
 
-def _read_tree(directory: Path) -> dict[str, bytes]:
-    files: dict[str, bytes] = {}
-    if not directory.exists():
-        return files
-    for path in directory.rglob("*"):
-        if path.is_file():
-            files[str(path.relative_to(directory))] = path.read_bytes()
-    return files
+def _download_volume(local_dir: Path) -> list[Path]:
+    local_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    try:
+        entries = results_vol.listdir("/", recursive=True)
+    except Exception as exc:
+        print("Could not list Modal results volume:", exc)
+        return written
+    for entry in entries:
+        path = getattr(entry, "path", str(entry))
+        type_name = str(getattr(entry, "type", "")).lower()
+        if "dir" in type_name:
+            continue
+        relative = path.lstrip("/")
+        if not relative or relative.endswith("/"):
+            continue
+        dest = local_dir / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        payload = b"".join(results_vol.read_file(path))
+        dest.write_bytes(payload)
+        written.append(dest)
+        print("wrote", dest)
+    return written
 
 
-@app.function(image=image, gpu="T4", timeout=4 * 60 * 60, memory=16384)
-def run_gpu_lab(model_id: str = DEFAULT_MODEL) -> dict[str, bytes]:
+@app.function(
+    image=image,
+    gpu="T4",
+    timeout=6 * 60 * 60,
+    memory=16384,
+    volumes={RESULTS_MOUNT: results_vol, HF_MOUNT: hf_vol},
+)
+def run_gpu_lab(model_id: str = DEFAULT_MODEL) -> str:
     import torch
+
+    sys.path.insert(0, str(Path(REMOTE_ROOT) / "src"))
+    from quantlab.experiment import run_lab
 
     if model_id not in ALLOWED_MODELS:
         raise ValueError(f"Unsupported model_id: {model_id}")
@@ -80,53 +112,60 @@ def run_gpu_lab(model_id: str = DEFAULT_MODEL) -> dict[str, bytes]:
         raise RuntimeError(f"Expected a T4, got {gpu_name}")
 
     os.chdir(REMOTE_ROOT)
-    out_dir = Path(REMOTE_ROOT) / "results" / "modal-t4"
+    out_dir = Path(RESULTS_MOUNT)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    run_cmd = [
-        sys.executable,
-        "scripts/run_lab.py",
-        "--model",
-        model_id,
-        "--device",
-        "cuda",
-        "--preset",
-        "gpu-small",
-        "--out",
-        str(out_dir),
-    ]
-    print("+", " ".join(run_cmd), flush=True)
-    subprocess.check_call(run_cmd)
+    def _commit() -> None:
+        results_vol.commit()
+        hf_vol.commit()
+        print("checkpoint committed to Modal volume", flush=True)
+
+    csv_path = run_lab(
+        model_id=model_id,
+        device_name="cuda",
+        preset_name="gpu-small",
+        out_dir=out_dir,
+        resume=True,
+        on_checkpoint=_commit,
+    )
+
+    plot_script = Path(REMOTE_ROOT) / "scripts" / "plot_pareto.py"
+    import subprocess
 
     plot_cmd = [
         sys.executable,
-        "scripts/plot_pareto.py",
+        str(plot_script),
         "--csv",
-        str(out_dir / "results.csv"),
+        str(csv_path),
         "--out",
         str(out_dir / "pareto.png"),
     ]
     print("+", " ".join(plot_cmd), flush=True)
     subprocess.check_call(plot_cmd)
+    _commit()
 
     import pandas as pd
 
-    table = pd.read_csv(out_dir / "results.csv")
+    table = pd.read_csv(csv_path)
     print(table.to_string(index=False))
-    return _read_tree(out_dir)
+    return str(csv_path)
 
 
 @app.local_entrypoint()
 def main(model: str = DEFAULT_MODEL) -> None:
-    artifacts = run_gpu_lab.remote(model)
     local_dir = ROOT / "results" / "modal-t4"
-    local_dir.mkdir(parents=True, exist_ok=True)
-    for relative, payload in artifacts.items():
-        dest = local_dir / relative
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(payload)
-        print("wrote", dest)
+    try:
+        run_gpu_lab.remote(model)
+    except Exception as exc:
+        print("Remote run did not finish:", exc)
+        print("Downloading any checkpoints already committed to the Modal volume.")
+    written = _download_volume(local_dir)
     csv_path = local_dir / "results.csv"
+    plot_path = local_dir / "pareto.png"
     if csv_path.exists():
         print(csv_path.read_text(encoding="utf-8"))
-    print("Downloadable Modal results are in", local_dir)
+        print("Downloadable Modal results are in", local_dir)
+        if not plot_path.exists():
+            print("pareto.png is not on the volume yet; rerun to finish remaining configs.")
+    elif not written:
+        raise SystemExit("No Modal results were available to download")

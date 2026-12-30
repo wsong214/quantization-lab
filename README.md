@@ -43,7 +43,7 @@ That command requests one T4, installs `requirements.txt` and the GPU extras, an
 modal run modal_quantization_lab.py --model Qwen/Qwen2.5-0.5B-Instruct
 ```
 
-The remote job prints the results table. Downloaded files land in `results/modal-t4/`.
+The remote job prints the results table. Downloaded files land in `results/modal-t4/`. After each finished config the job checkpoints to a Modal volume, so a timeout or interrupt can still leave a partial `results.csv`. Rerun the same command to resume unfinished rows. Pull latest `main` before rerunning.
 
 ## Run locally
 

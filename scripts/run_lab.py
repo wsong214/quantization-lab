@@ -25,6 +25,11 @@ def main() -> None:
         action="store_true",
         help="Write a not-yet-measured CSV without loading a model",
     )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Skip run_ids already marked measured for this model in the output CSV",
+    )
     args = parser.parse_args()
     if args.placeholder:
         path = write_unmeasured(
@@ -39,6 +44,7 @@ def main() -> None:
         device_name=args.device,
         preset_name=args.preset,
         out_dir=Path(args.out),
+        resume=args.resume,
     )
     print(f"wrote {path}")
 
